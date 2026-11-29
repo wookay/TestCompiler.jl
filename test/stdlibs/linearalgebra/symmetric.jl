@@ -32,12 +32,14 @@ A = [1 2;
       [1.0 2.5;
        2.5 4.0]
 
+if VERSION >= v"1.13"
 @test LinearAlgebra.uplo(Symmetric(A)) ===
       LinearAlgebra.uplo(Hermitian(A)) ===
       :U
 @test LinearAlgebra.uplo(Symmetric(A, :L)) ===
       LinearAlgebra.uplo(Hermitian(A, :L)) ===
       :L
+end
 
 @test LinearAlgebra.HermOrSym ===
       Union{Hermitian{T, S}, Symmetric{T, S}} where {T, S}
@@ -68,10 +70,16 @@ A = [1 2;
       [ 51.968956  74.736564;
        112.104846 164.073803],
       atol=1e-5)
-@test isapprox(norm(A), 5.47722, atol=1e-5)
+@test isapprox(norm(A), 5.477225, atol=1e-5)
 
-F = svd(A)
-u, s, v = F
+F = svd(Hermitian(A))
+u, s, v = F # U factor
+            # singular values
+            # Vt factor
 @test u == F.U && s == F.S && v == F.V
+
+vals, vecs = eigen(Hermitian(A))
+@test sum(s) == sum(vals)
+@test sum(v) == sum(vecs)
 
 end # module test_stdlibs_LinearAlgebra_symmetric

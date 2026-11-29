@@ -33,4 +33,6 @@ using Test
 @test digits(123) == [3, 2, 1]
 @test digits(321) == [1, 2, 3]
 
+@test inv(2) == 2^-1 == 0.5
+
 end # module test_base_intfuncs

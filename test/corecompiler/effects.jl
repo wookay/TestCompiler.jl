@@ -1,5 +1,5 @@
 using Jive
-@If VERSION >= v"1.14-DEV" module test_corecompiler_effects
+@If VERSION >= v"1.13" module test_corecompiler_effects
 
 # see also test/base/reflection.jl
 
@@ -35,29 +35,44 @@ using Core: Compiler as CC
 using .CC: ALWAYS_TRUE, ALWAYS_FALSE,
            CONSISTENT_IF_NOTRETURNED, CONSISTENT_IF_INACCESSIBLEMEMONLY,
            EFFECT_FREE_IF_INACCESSIBLEMEMONLY, EFFECT_FREE_GLOBALLY,
-           RESET_SAFE_IF_INACCESSIBLEMEMONLY,
            INACCESSIBLEMEM_OR_ARGMEMONLY,
            NOUB_IF_NOINBOUNDS,
            CONSISTENT_OVERLAY
-using .CC: EFFECTS_TOTAL, EFFECTS_THROWS, EFFECTS_UNKNOWN, EFFECTS_MINIMAL
+using .CC: EFFECTS_TOTAL, EFFECTS_THROWS, EFFECTS_UNKNOWN
+if VERSION >= v"1.14-DEV"
+using .CC: RESET_SAFE_IF_INACCESSIBLEMEMONLY, EFFECTS_MINIMAL
+end
 
 # julia/base/reflection.jl
 # julia/Compiler/src/effects.jl
 
 code_coverage = Base.JLOptions().code_coverage != 0
 
-f1(x) = x * 2
-effects = Base.infer_effects(f1, (Int,))
+f5(x) = x * 2
+effects = Base.infer_effects(f5, (Int,))
 @test effects isa CC.Effects
 @test effects.consistent == ALWAYS_TRUE
 if code_coverage
-@test string(effects) == "(+c,!e,+re,+n,+t,+s,+m,+u,+o,+r)" # !e
+    if VERSION >= v"1.14-DEV"
+    @test string(effects) == "(+c,!e,+re,+n,+t,+s,+m,+u,+o,+r)" # !e +re
+    else
+    @test string(effects) == "(+c,!e,+n,+t,+s,+m,+u,+o,+r)"     # !e
+    end
 @test effects.effect_free == ALWAYS_FALSE
 else
-@test string(effects) == "(+c,+e,+re,+n,+t,+s,+m,+u,+o,+r)" # +e
+    if VERSION >= v"1.14-DEV"
+    @test string(effects) == "(+c,+e,+re,+n,+t,+s,+m,+u,+o,+r)" # +e +re
+    else
+    @test string(effects) == "(+c,+e,+n,+t,+s,+m,+u,+o,+r)"     # +e
+    end
 @test effects.effect_free == ALWAYS_TRUE
+@test effects == EFFECTS_TOTAL
 end
+
+if VERSION >= v"1.14-DEV"
 @test effects.reset_safe == ALWAYS_TRUE
+end
+
 @test effects.nothrow === true
 @test effects.terminates === true
 @test effects.notaskstate === true
@@ -84,10 +99,12 @@ effects = Base.infer_effects(f2, (Integer,))
 @test effects.nothrow === false
 @test !CC.is_nothrow(effects)            # !n
 
-@test string(EFFECTS_TOTAL)   == "(+c,+e,+re,+n,+t,+s,+m,+u,+o,+r)"
-@test string(EFFECTS_THROWS)  == "(+c,+e,+re,!n,+t,+s,+m,+u,+o,+r)"
+if VERSION >= v"1.14-DEV"
+@test string(EFFECTS_TOTAL)   == "(+c,+e,+re,+n,+t,+s,+m,+u,+o,+r)" # +n
+@test string(EFFECTS_THROWS)  == "(+c,+e,+re,!n,+t,+s,+m,+u,+o,+r)" # !n
 @test string(EFFECTS_UNKNOWN) == "(!c,!e,!re,!n,!t,!s,!m,!u,+o,!r)" # unknown mostly, but it's not overlayed at least (e.g. it's not a call)
 @test string(EFFECTS_MINIMAL) == "(!c,!e,!re,!n,!t,!s,!m,!u,!o,!r)"
+end
 
 @test  EFFECT_FREE_IF_INACCESSIBLEMEMONLY == 0x02
 @test ~EFFECT_FREE_IF_INACCESSIBLEMEMONLY == 0xfd
@@ -127,18 +144,18 @@ Base._is_internal
 # @test Base._is_internal(@__MODULE__)
 
 function f1()
-    Base.@_terminates_locally_meta
     while true
     end
 end
 
 function f2()
-    Base.@assume_effects :terminates_locally
+    Base.@_terminates_locally_meta
     while true
     end
 end
 
 function f3()
+    Base.@assume_effects :terminates_locally
     while true
     end
 end
@@ -147,14 +164,16 @@ effects_f1 = Base.infer_effects(f1, Tuple{})
 effects_f2 = Base.infer_effects(f2, Tuple{})
 effects_f3 = Base.infer_effects(f3, Tuple{})
 
+if VERSION >= v"1.14-DEV"
 if code_coverage
-@test string(effects_f1) == "(+c,!e,+re,+n,!t,+s,+m,+u,+o,+r)" # !e !t
-@test string(effects_f2) == "(+c,!e,+re,+n,+t,+s,+m,+u,+o,+r)" # !e +t
-@test string(effects_f3) == "(+c,!e,+re,+n,!t,+s,+m,+u,+o,+r)" # !e !t
+@test string(effects_f1) == "(+c,!e,+re,+n,!t,+s,+m,+u,+o,+r)" == # !e !t
+      string(effects_f2)
+@test string(effects_f3) == "(+c,!e,+re,+n,+t,+s,+m,+u,+o,+r)"    # !e +t
 else
-@test string(effects_f1) == "(+c,+e,+re,+n,!t,+s,+m,+u,+o,+r)" # +e !t
-@test string(effects_f2) == "(+c,+e,+re,+n,+t,+s,+m,+u,+o,+r)" # +e +t
-@test string(effects_f3) == "(+c,+e,+re,+n,!t,+s,+m,+u,+o,+r)" # +e !t
+@test string(effects_f1) == "(+c,+e,+re,+n,!t,+s,+m,+u,+o,+r)" == # +e !t
+      string(effects_f2)
+@test string(effects_f3) == "(+c,+e,+re,+n,+t,+s,+m,+u,+o,+r)"    # +e +t
+end
 end
 
 # from julia/Compiler/test/effects.jl
@@ -166,7 +185,9 @@ end
 
 e = Base.infer_effects(supertype, (DataType,))
 effects = CC.encode_effects(e::CC.Effects)
+if VERSION >= v"1.14-DEV"
 @test effects == 0x0000c0c0
+end
 # from julia/src/staticdata.c    static int effects_foldable(uint32_t effects)
 @test ((effects & 0x7) == 0)          && CC.is_consistent(e)  # +c
 @test (((effects >> 10) & 0x03) == 0) && CC.is_noub(e)        # +u
