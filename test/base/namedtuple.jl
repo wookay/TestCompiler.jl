@@ -2,6 +2,10 @@ module test_base_namedtuple
 
 using Test
 
+nt = (a = 1, var"b c" = 2)
+(; var"b c") = nt
+@test var"b c" == 2
+
 # see also specialize.jl
 
 # julia commit 4fdd12e277

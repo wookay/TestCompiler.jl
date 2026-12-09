@@ -35,6 +35,19 @@ Core.eval(@__MODULE__, Expr(:latestworld))
 end # module test_base_boot_latestworld
 
 
+module test_base_boot_eval_closure_type
+
+using Test
+
+if VERSION >= v"1.15.0-DEV.1143" # julia commit d753633bdd
+Core.eval_closure_type
+end
+
+Core.Box
+
+end # test_base_boot_eval_closure_type
+
+
 #=
 # inference lattice element types (moved from jltypes.c)
 struct Const

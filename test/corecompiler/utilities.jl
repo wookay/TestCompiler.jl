@@ -41,4 +41,14 @@ end # if
 # options #
 CC.inlining_enabled
 
+if VERSION >= v"1.15.0-DEV.1147" # julia commit c911c1a186
+CC.is_user_module
+@test CC.is_user_module(@__MODULE__)
+@test CC.is_user_module(Test)
+@test CC.is_user_module(Main)
+@test CC.is_user_module(CC)
+@test !CC.is_user_module(Core)
+@test !CC.is_user_module(Base)
+end
+
 end # module test_corecompiler_utilities

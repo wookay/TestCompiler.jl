@@ -39,4 +39,7 @@ end
 
 @test Base.containsnul("\0")
 
+@test collect(raw"\\") == collect("\\")  == ['\\']
+@test collect(raw"\ ") == collect("\\ ") == ['\\', ' ']
+
 end # module test_base_strings
