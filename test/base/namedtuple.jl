@@ -2,6 +2,9 @@ module test_base_namedtuple
 
 using Test
 
+@test (; a=1, b=2) == (a=1, b=2)
+@test (; a=1, b=2) != (b=2, a=1)
+
 nt = (a = 1, var"b c" = 2)
 (; var"b c") = nt
 @test var"b c" == 2
