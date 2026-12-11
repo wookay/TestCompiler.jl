@@ -49,6 +49,14 @@ Base.type_parameter
 @test Base.type_parameter(Core.TypeEgal{Int}) === Int
 @test_throws MethodError Base.type_parameter(Type)
 
+# from julia/stdlib/Test/test/runtests.jl
+let T = Core.TypeVar(:T)
+    f_free_typevar_result() = Rational{T}
+    @test f_free_typevar_result() === Rational{T}
+    err = @test_throws ErrorException @inferred(f_free_typevar_result())
+    @test err.value.msg == "return type Core.TypeEgal{Rational{T}} does not match inferred return type Type"
+end
+
 end # module test_base_runtime_internals_typeutils
 
 
