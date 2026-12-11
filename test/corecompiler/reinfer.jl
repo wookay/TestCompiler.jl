@@ -1,4 +1,5 @@
-module test_corecompiler_reinfer
+using Jive
+@If VERSION >= v"1.13" module test_corecompiler_reinfer
 
 # from julia/Compiler/src/reinfer.jl
 
