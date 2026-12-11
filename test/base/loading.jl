@@ -138,4 +138,78 @@ function load_syms()
 end
 load_syms()
 
+if VERSION >= v"1.15.0-DEV.1256" # julia commit e584da7e85
+Base.JIImageSection
+Base.JIHeader
+end
+
+# from julia/base/loading.jl
+#=
+struct JIImageSection
+    offset::UInt64
+    size::UInt64
+end
+
+struct JIHeader
+    magic::NTuple{8, UInt8}
+    format_version::UInt16
+    bom::UInt16
+    pointer_size::UInt8
+    reserved::UInt8
+    header_size::UInt16
+    flags::UInt32
+    checksum::UInt32
+    compat::NTuple{128, UInt8}
+    preferred_base::UInt64
+    payload_start::UInt64
+    payload_size::UInt64
+    heap_size::UInt64
+    pointer_free_offset::UInt64
+    gvar_objects::UInt64
+    world::UInt64
+    typeinf_world::UInt64
+    gensym_counter::UInt64
+    imports::JIImageSection
+    auxdata::JIImageSection
+    strtab::JIImageSection
+    binds::JIImageSection
+    slides::JIImageSection
+    specials::JIImageSection
+    gvars::JIImageSection
+    fixup_types::JIImageSection
+    fixup_objs::JIImageSection
+    fptrs::JIImageSection
+end
+=#
+
+# from julia/src/staticdata_utils.c
+#=
+typedef struct {
+    uint64_t offset, size;
+} jl_image_section_t;
+
+#define JI_COMPAT_SIZE 128
+
+// NOTE: This struct must be kept in sync with JIHeader in base/loading.jl
+typedef struct _jl_ji_header_t {
+    char magic[8];
+    uint16_t format_version;
+    uint16_t bom;
+    uint8_t pointer_size;
+    uint8_t reserved;
+    uint16_t header_size;
+    uint32_t flags;
+    uint32_t checksum;
+    char compat[JI_COMPAT_SIZE];
+    uint64_t preferred_base;
+    uint64_t payload_start;
+    uint64_t payload_size;
+    uint64_t heap_size;
+    uint64_t pointer_free_offset;
+    uint64_t gvar_objects;
+    uint64_t world, typeinf_world, gensym_counter;
+    jl_image_section_t imports, auxdata, strtab, binds, slides, specials, gvars, fixup_types, fixup_objs, fptrs;
+} jl_ji_header_t;
+=#
+
 end # module test_base_loading

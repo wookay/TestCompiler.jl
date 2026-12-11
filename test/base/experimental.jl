@@ -34,22 +34,23 @@ function get_hint_handlers(T::Type{<: Exception})
     end
 end
 
-@test get_hint_handlers(UndefVarError) == [
+@test get_hint_handlers(UndefVarError) == Function[
         Base.UndefVarError_hint,
         REPL.UndefVarError_REPL_hint
     ]
 
-if VERSION >= v"1.14.0-DEV.2327"
-@test get_hint_handlers(MethodError) == [
-        Base.noncallable_number_hint_handler,
-        Base.nonsetable_type_hint_handler,
-        Base.string_concatenation_hint_handler,
-        Base.string_replace_hint_handler, # julia commit 74d979ad2f
-        Base.methods_on_iterable
+if VERSION >= v"1.15.0-DEV.1215"
+@test get_hint_handlers(MethodError) == Function[
+         Base.noncallable_number_hint_handler,
+         Base.nonsetable_type_hint_handler,
+         Base.string_concatenation_hint_handler,
+         Base.string_replace_hint_handler, # julia commit 74d979ad2f
+         Base.methods_on_iterable,
+         Base.transpose_adjoint_hint_handler # julia commit 8c10174f43
     ]
 end
 
-@test get_hint_handlers(FieldError) == [
+@test get_hint_handlers(FieldError) == Function[
         Base.fielderror_dict_hint_handler,
         Base.fielderror_listfields_hint_handler
     ]
