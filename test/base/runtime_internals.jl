@@ -21,6 +21,10 @@ Base.isType
 #
 # isType(@nospecialize t) = isTypeEq(t) || isTypeEgal(t)
 
+@test Base.isType(Type{Vector})
+@test Base.isType(Type{Broadcast.Broadcasted})
+
+
 Base.isTypeEq
 # Base.isTypeEq(t)
 #
@@ -30,6 +34,8 @@ Base.isTypeEq
 
 @test Base.isTypeEq(Type{Int})
 @test Base.isTypeEq(TypeEq{Int})
+@test !Base.isTypeEq(Core.TypeEgal{Int})
+
 
 Base.isTypeEgal
 # Base.isTypeEgal(t)
@@ -38,16 +44,25 @@ Base.isTypeEgal
 #
 # isTypeEgal(@nospecialize t) = isa(t, Core.TypeEgal)
 
+@test !Base.isTypeEgal(Type{Int})
+@test !Base.isTypeEgal(TypeEq{Int})
 @test Base.isTypeEgal(Core.TypeEgal{Int})
+
 
 Base.type_parameter
 # type_parameter(t::TypeEq) = getfield(t, :T)
 # type_parameter(t::Core.TypeEgal) = getfield(t, :T)
 
-@test Base.type_parameter(Type{Int})          === Int
-@test Base.type_parameter(TypeEq{Int})        === Int
-@test Base.type_parameter(Core.TypeEgal{Int}) === Int
+@test Base.type_parameter(Type{Int})          ===
+      Base.type_parameter(TypeEq{Int})        ===
+      Base.type_parameter(Core.TypeEgal{Int}) ===
+      Int
 @test_throws MethodError Base.type_parameter(Type)
+@test_throws MethodError Base.type_parameter(TypeEq)
+@test_throws MethodError Base.type_parameter(Core.TypeEgal)
+@test hasmethod(Base.type_parameter, (Core.TypeEq,))
+@test hasmethod(Base.type_parameter, (Core.TypeEgal,))
+
 
 # from julia/stdlib/Test/test/runtests.jl
 let T = Core.TypeVar(:T)
@@ -91,15 +106,21 @@ isabstracttype
       isa(Integer, DataType) &&
       (Integer.name.flags & 0x1) == 0x1
 
-Base.iskindtype # DataType, UnionAll, Union, Core.TypeofBottom
-# iskindtype(@nospecialize t) = (t === DataType || t === UnionAll || t === Union || t === typeof(Bottom))
+# Determine whether `T` is a kind, that is, the type of a Julia type:
+# a [`DataType`](@ref), [`Union`](@ref), [`UnionAll`](@ref), or [`Core.TypeofBottom`](@ref).
+Base.iskindtype
+# iskindtype(@nospecialize t) = (t === Core.AnyType || t === DataType || t === UnionAll || t === Union || t === TypeEq || t === Core.TypeEgal || t === typeof(Bottom))
+
 Base.isconcretedispatch  # isconcretetype ∘ !iskindtype
 # isconcretedispatch(@nospecialize t) = isconcretetype(t) && !iskindtype(t)
+
 Base.isdispatchtuple
 # isdispatchtuple(@nospecialize(t)) = (@_total_meta; isa(t, DataType) && (t.flags & 0x0004) == 0x0004)
+
 Base.is_datatype_layoutopaque
 # function is_datatype_layoutopaque(dt::DataType)
 #   datatype_nfields(dt) == 0 && !datatype_pointerfree(dt)
+
 Base.issingletontype
 # issingletontype(@nospecialize(t)) = (@_total_meta; isa(t, DataType) && isdefined(t, :instance) && datatype_layoutsize(t) == 0 && datatype_pointerfree(t))
 

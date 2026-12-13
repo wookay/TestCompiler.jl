@@ -1,7 +1,8 @@
 module test_base_core_redefining_structs
 
-# see also test/base/essentials.jl
-#          test/core/intrinsics.jl
+# see also test/core/intrinsics.jl
+#          test/base/essentials.jl
+#          tset/base/runtime_internals.jl
 
 using Test
 
@@ -104,29 +105,22 @@ end # if if
 @test !isconcretetype(Core.AnyType)
 @test  isabstracttype(Core.AnyType)
 
+Core.Type
+@test Type ===
+      Type{} ===
+      TypeEq{T} where T
+@test Type !== TypeEq
+
 Core.TypeEq
-@test supertype(TypeEq) === Core.AnyType
 @test  TypeEq             <: Core.AnyType
 @test (TypeEq{T} where T) <: Core.AnyType
-@test Type         !== TypeEq
 @test Type{Vector} === TypeEq{Vector}
 
-# from julia/base/runtime_internals.jl
-Base.isType
-# isType(@nospecialize t) = isa(t, TypeEq)
+Core.TypeEgal
+@test Core.TypeEgal <: Core.AnyType
+@test_throws TypeError Core.TypeEgal{T} where T
 
-Base.type_parameter
-# type_parameter(t::TypeEq) = getfield(t, :T)
-
-@test hasmethod(Base.type_parameter, (Core.TypeEq,))
-
-@test Base.isType(Type{Vector})
-@test Base.isType(Type{Broadcast.Broadcasted})
-
-@test Base.type_parameter(Type{Vector}) ===
-      Base.type_parameter(TypeEq{Vector}) ===
-      Vector
-else
+else # if VERSION >= v"1.14.0-DEV.2291" else
 @test (Union    isa supertype(Union))    === false
 @test (UnionAll isa supertype(UnionAll)) === false
 @test supertype(Type)         <: Any
