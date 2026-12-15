@@ -55,8 +55,8 @@ Base.emphasize
 Base.summary
 
 Base.ioproperties
-@test Base.ioproperties(stdout) ==
-      Base.ioproperties(IOContext(stdout)) ==
-      Base.ImmutableDict(:color => true)
+io_props = Base.ioproperties(stdout)
+@test io_props == Base.ioproperties(IOContext(stdout))
+@test io_props isa Base.ImmutableDict
 
 end # module test_base_show

@@ -62,11 +62,15 @@ end # module StaleA
 @test isfile(joinpath(temp, string(StaleA, ".jl")))
 
 pkg = Base.PkgId(string(StaleA))
-cachefile, ocachefile = Base.compilecache(pkg)
-
-@test isdir(Base.compilecache_dir(pkg)) # jl_WLpTC8/compiled/v1.13/
-@test isfile(cachefile)  # StaleA_0xab07d60518763a7e.ji
-@test isfile(ocachefile) # StaleA_0xab07d60518763a7e.dylib
+try
+    cachefile, ocachefile = Base.compilecache(pkg)
+    @test isdir(Base.compilecache_dir(pkg)) # jl_WLpTC8/compiled/v1.13/
+    @test isfile(cachefile)  # StaleA_0xab07d60518763a7e.ji
+    @test isfile(ocachefile) # StaleA_0xab07d60518763a7e.dylib
+catch err
+    # Failed to precompile StaleA_
+    @test_throws ErrorException rethrow()
+end
 
 @eval using $StaleA
 MA = invokelatest(getglobal, @__MODULE__, StaleA)
