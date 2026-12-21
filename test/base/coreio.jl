@@ -8,6 +8,17 @@ else
     @test typeof(print).name.max_methods == 0x00
 end
 
+@test Core.stdout !== stdout
+@test Base.stdout === stdout
+
+on_ci = haskey(ENV, "CI")
+if on_ci
+    @test Base.stdout isa IOContext
+else
+    @test Base.stdout isa Base.TTY
+end
+@test Core.stdout isa Core.CoreSTDOUT
+
 
 #=
   mutable struct Core.TypeName

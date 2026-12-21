@@ -24,4 +24,6 @@ using Test
 @test isinf(Inf)
 @test isinf(1/0)
 
+@test 5.9 > 5.11
+
 end # module test_base_float
