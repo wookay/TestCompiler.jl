@@ -18,24 +18,6 @@ CC.isconstType
 #
 # isconstType(@nospecialize t) = isTypeEgal(t) || (isTypeEq(t) && type_parameter(t) === Union{})
 
-CC.isTypeDataType
-# isTypeDataType(@nospecialize t)::Bool
-#
-# For a type `t` test whether ∀S s.t. `isa(S, rewrap_unionall(Type{t}, ...))`,
-# we have `isa(S, DataType)`. In particular, if a statement is typed as `Type{t}`
-# (potentially wrapped in some `UnionAll`), then we are guaranteed that this statement
-# will be a `DataType` at runtime (and not e.g. a `Union` or `UnionAll` typeequal to it).
-#=
-function isTypeDataType(@nospecialize t)
-    isType(t) && return false
-    isa(t, DataType) || return false
-    # Could be Union{} at runtime
-    t === Core.TypeofBottom && return false
-    # Return true if `t` is not covariant
-    return t.name !== Tuple.name
-end
-=#
-
 @test   CC.isconstType(Type{Union{}})
 
 if VERSION >= v"1.14.0-DEV.2603" # julia commit 6604df474a
