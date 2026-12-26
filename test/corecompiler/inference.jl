@@ -110,4 +110,23 @@ check_aliased_field(a, v) = (x = a.f; x === v || throw("unexpected"); x)
 af = AliasableField{Bool}(false)
 @test check_aliased_field(af, false) === false
 
+# julia commit af869d68b6
+# internal error for `isdefined` of a never-defined field
+struct P
+    x
+    y
+    P(x) = new(x)  # leaves `y` undefined
+end
+const p1 = P(1)
+@test isdefined(p1, :y) === false
+@test_throws UndefRefError p1.y
+function f(c)
+    p = c ? p1 : P(2)
+    return isdefined(p, :y)
+end
+if VERSION >= v"1.15.0-DEV.1476" # julia commit af869d68b6
+    @test Base.infer_return_type(f, (Bool,)) === Bool
+    @test f(true) === false
+end
+
 end # module test_corecompiler_inference_AliasableField
