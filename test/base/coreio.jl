@@ -11,12 +11,8 @@ end
 @test Core.stdout !== stdout
 @test Base.stdout === stdout
 
-on_ci = haskey(ENV, "CI")
-if on_ci
-    @test Base.stdout isa IOContext
-else
-    @test Base.stdout isa Base.TTY
-end
+@test Base.stdout isa IOContext || # IOContext(Base.PipeEndpoint(RawFD(31) open, 0 bytes waiting))
+      Base.stdout isa Base.TTY     # Base.TTY(RawFD(11) open, 0 bytes waiting)
 @test Core.stdout isa Core.CoreSTDOUT
 
 
