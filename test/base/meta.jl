@@ -32,4 +32,10 @@ if VERSION >= v"1.15.0-DEV.441" # julia commit f3250b9a37
       3
 end
 
+if VERSION >= v"1.15.0-DEV.1591" # julia commit e869aaf0ff
+# 🢲  \hookunderrightarrow
+@test Base.isoperator(:🢲)
+@test Meta.parse("a🢲b") isa Expr
+end
+
 end # module test_base_meta
