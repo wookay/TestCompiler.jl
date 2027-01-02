@@ -17,9 +17,6 @@ Base.DEPOT_PATH
 # ENV JULIA_LOAD_PATH
 Base.DEFAULT_LOAD_PATH
 Base.load_path
-    # from julia/base/loading.jl
-    Base.LoadingCache
-    Base.LOADING_CACHE
   Base.LOAD_PATH
 
 # ENV JULIA_PROJECT
