@@ -6,7 +6,11 @@ using Test
 
 exprs = :(printf("%d"::Cstring, value::Cuint)::Cvoid)
 (function_name, return_type, arg_types, args) = Base.ccall_macro_parse(exprs)
+if VERSION >= v"1.13"
 @test function_name == :((:printf,))
+else
+@test function_name == :(:printf)
+end
 @test return_type === :Cvoid
 @test arg_types == [:Cstring, :Cuint]
 @test args == ["%d", :value]
