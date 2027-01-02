@@ -34,7 +34,7 @@ end
 
 if VERSION >= v"1.15.0-DEV.1591" # julia commit e869aaf0ff
 # 🢲  \hookunderrightarrow
-@test Base.isoperator(:🢲)
+@test Base.isoperator(Symbol("🢲")) # :🢲
 @test Meta.parse("a🢲b") isa Expr
 end
 
